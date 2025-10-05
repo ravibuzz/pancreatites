@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Interativo: Pancreatite Aguda e Crônica</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .option {
+            transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+        }
+        .explanation-card {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out, padding 0.5s ease-out;
+        }
+        .explanation-card.show {
+            max-height: 1000px; /* Adjust as needed */
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div id="app" class="container mx-auto p-4 sm:p-6 md:p-8">
+        <!-- Cabeçalho -->
+        <header class="text-center mb-8 bg-white p-6 rounded-xl shadow-md">
+            <h1 class="text-3xl sm:text-4xl font-bold text-gray-800">Quiz Interativo: Pancreatite</h1>
+            <p class="text-md sm:text-lg text-gray-600 mt-2">Teste seus conhecimentos sobre Pancreatite Aguda e Crônica. Nível Superior/Medicina.</p>
+        </header>
+
+        <!-- Container do Quiz -->
+        <main id="quiz-container" class="space-y-6">
+            <!-- As questões serão injetadas aqui pelo JavaScript -->
+        </main>
+        
+        <!-- Botão de Reiniciar -->
+        <footer class="text-center mt-10">
+            <button id="reset-button" class="bg-indigo-600 text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50 transition-transform transform hover:scale-105">
+                Reiniciar Quiz
+            </button>
+        </footer>
+    </div>
+
+    <script>
+        const quizData = [
+            // Categoria 1
+            {
+                category: "Anatomia, Histologia e Fisiologia Pancreática",
+                question: "1. Um paciente de 45 anos, previamente hígido, é admitido com queixa de dor abdominal intensa e súbita. Durante o exame físico, o médico ressalta a dificuldade na palpação de massas pancreáticas, mesmo em casos de tumores avançados. Qual característica anatômica do pâncreas justifica primariamente essa dificuldade semiológica?",
+                options: [
+                    "A sua rica vascularização, que mascara alterações de contorno à palpação profunda.",
+                    "Sua coloração amarelada, que o confunde com o tecido adiposo adjacente.",
+                    "Sua localização retroperitoneal, que o posiciona posteriormente a outras estruturas abdominais.",
+                    "A presença de uma pseudocápsula de tecido conjuntivo, que o torna excessivamente móvel."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. Embora o pâncreas seja bem vascularizado, essa não é a principal razão para a dificuldade de palpação. Outros órgãos vascularizados, como o fígado e o baço, podem ser palpados quando aumentados.",
+                    "Incorreto. A coloração é uma característica macroscópica visível apenas em cirurgia ou autópsia e não interfere no exame físico de palpação.",
+                    "Correto. O pâncreas está localizado no retroperitônio, atrás do estômago. Essa posição profunda o torna protegido e inacessível à palpação abdominal direta, explicando por que tumores podem crescer de forma insidiosa sem serem detectados precocemente.",
+                    "Incorreto. A pseudocápsula contribui para a lobulação do órgão, mas não o torna móvel. O pâncreas é uma estrutura relativamente fixa no retroperitônio."
+                ]
+            },
+            {
+                category: "Anatomia, Histologia e Fisiologia Pancreática",
+                question: "2. A função exócrina do pâncreas é vital para a digestão, envolvendo a secreção de aproximadamente 20 enzimas. A grande maioria dessas enzimas é armazenada e secretada em formas inativas (zimogênios) para prevenir a autodigestão do órgão. Quais das seguintes enzimas são notáveis exceções, sendo produzidas já em sua forma ativa pelos ácinos pancreáticos?",
+                options: [
+                    "Tripsina e Quimiotripsina.",
+                    "Pró-elastase e Pré-calicreína.",
+                    "Amilase e Lipase.",
+                    "Pró-fosfolipase e Somatostatina."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. A tripsina e a quimiotripsina são secretadas como zimogênios (tripsinogênio e quimiotripsinogênio) e são proteases potentes. Sua ativação prematura é um evento central na pancreatite.",
+                    "Incorreto. Os prefixos 'Pró-' e 'Pré-' indicam que são formas inativas (zimogênios) que necessitam de ativação no duodeno.",
+                    "Correto. A amilase (que digere carboidratos) e a lipase (que digere gorduras) são secretadas em suas formas ativas, pois seus substratos não estão presentes em altas concentrações no tecido pancreático, não representando um risco imediato de autodigestão.",
+                    "Incorreto. A pró-fosfolipase é um zimogênio. A somatostatina é um hormônio produzido pela porção endócrina do pâncreas, não uma enzima digestiva exócrina."
+                ]
+            },
+            {
+                category: "Anatomia, Histologia e Fisiologia Pancreática",
+                question: "3. Considerando a histologia pancreática, o órgão é composto por um componente exócrino majoritário (98%) e um componente endócrino minoritário. Em quadros de pancreatite severa com extensa destruição do parênquima, observa-se que as estruturas endócrinas demonstram uma maior resistência à lesão em comparação com os ácinos. Qual é a principal consequência clínica tardia que pode surgir devido à destruição progressiva dessas estruturas mais resistentes?",
+                options: [
+                    "Esteatorreia crônica por deficiência de lipase.",
+                    "Desenvolvimento de diabetes mellitus.",
+                    "Má absorção de vitaminas lipossolúveis.",
+                    "Formação de pseudocistos pancreáticos."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreto. A esteatorreia e a má absorção de vitaminas são consequências da insuficiência exócrina (destruição dos ácinos), não da endócrina.",
+                    "Correto. As estruturas endócrinas são as ilhotas de Langerhans, responsáveis pela produção de insulina e glucagon. Embora mais resistentes, a inflamação crônica e a fibrose progressiva na pancreatite crônica, ou a necrose extensa na pancreatite aguda grave, podem destruí-las, levando à insuficiência endócrina e ao desenvolvimento de diabetes mellitus.",
+                    "Incorreto. Assim como a esteatorreia, a má absorção de vitaminas lipossolúveis é uma consequência da insuficiência exócrina.",
+                    "Incorreto. Pseudocistos são coleções de fluido e detritos necróticos resultantes da inflamação aguda e não estão diretamente relacionados à função endócrina."
+                ]
+            },
+            {
+                category: "Anatomia, Histologia e Fisiologia Pancreática",
+                question: "4. A fisiologia da secreção pancreática envolve a drenagem de enzimas para o duodeno. A confluência de ductos é um ponto anatomicamente crítico. Onde ocorre a junção do ducto pancreático principal com o ducto colédoco antes de desembocarem no duodeno?",
+                options: [
+                    "Na papila menor do duodeno.",
+                    "Diretamente na segunda porção duodenal, de forma independente.",
+                    "Na ampola de Vater (papila maior).",
+                    "No ducto cístico, antes da formação do colédoco."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. A papila menor é o local de drenagem do ducto pancreático acessório (de Santorini), quando presente.",
+                    "Incorreto. Embora drenem na segunda porção duodenal, eles tipicamente se unem antes.",
+                    "Correto. O ducto pancreático principal (de Wirsung) e o ducto colédoco (que transporta a bile) se unem para formar a ampola de Vater, que desemboca na papila maior do duodeno. A obstrução neste ponto (ex: por um cálculo biliar) pode causar tanto pancreatite quanto colestase.",
+                    "Incorreto. O ducto cístico se une ao ducto hepático comum para formar o colédoco. A junção com o ducto pancreático ocorre muito mais distalmente."
+                ]
+            },
+            {
+                category: "Anatomia, Histologia e Fisiologia Pancreática",
+                question: "5. Qual das seguintes afirmações descreve mais precisamente a composição e função do pâncreas exócrino?",
+                options: [
+                    "É formado pelas ilhotas de Langerhans e secreta hormônios como insulina e glucagon diretamente na corrente sanguínea.",
+                    "Constitui 98% do órgão, é formado por ácinos que produzem zimogênios, como o tripsinogênio, и drena suas secreções para o duodeno.",
+                    "É responsável pela produção de bicarbonato para neutralizar o quimo ácido, enquanto as enzimas são produzidas no duodeno.",
+                    "Sua principal função é a produção de lipase e amilase na forma de zimogênios, que são ativados pelo ácido gástrico."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreto. Esta descrição corresponde ao pâncreas endócrino.",
+                    "Correto. O pâncreas exócrino é a maior parte do órgão (~98%), composto por células acinares que produzem enzimas digestivas (a maioria como zimogênios) e células ductais que secretam bicarbonato. Essas secreções são transportadas pelos ductos até o duodeno.",
+                    "Incorreto. O pâncreas exócrino produz tanto o bicarbonato (pelas células ductais) quanto as enzimas digestivas (pelas células acinares).",
+                    "Incorreto. Lipase e amilase são secretadas na forma ativa, não como zimogênios. A ativação dos zimogênios ocorre no duodeno pela enteroquinase, não pelo ácido gástrico."
+                ]
+            },
+             // Categoria 2
+             {
+                category: "Pancreatite Aguda: Etiologia e Patogenia",
+                question: "6. A patogenia da pancreatite aguda envolve mecanismos complexos que culminam na autodigestão do órgão. Em casos de toxicidade celular direta (por álcool, fármacos, isquemia), qual é o evento intracelular chave que desencadeia a ativação inadequada do tripsinogênio em tripsina dentro das células acinares?",
+                options: [
+                    "A exsudação plasmática inicial que leva à compressão vascular e isquemia secundária.",
+                    "O acúmulo de cálcio intracelular, proveniente do influxo através da membrana plasmática desestabilizada e da liberação de organelas.",
+                    "A liberação de DAMPs pelos adipócitos peripancreáticos após a ação da lipase extravasada.",
+                    "A formação de tampões proteicos intraductais que aumentam a pressão e causam extravasamento de enzimas."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreto. A exsudação plasmática e a isquemia são consequências da inflamação, mas o gatilho intracelular para ativação enzimática é outro.",
+                    "Correto. A lesão tóxica direta causa desestabilização das membranas celulares e das organelas (como mitocôndrias e retículo endoplasmático), resultando em um influxo maciço e liberação de cálcio no citoplasma. Esse aumento do cálcio intracelular é o evento crítico que ativa prematuramente o tripsinogênio em tripsina, iniciando a cascata de autodigestão.",
+                    "Incorreto. A liberação de DAMPs amplifica a resposta inflamatória, mas ocorre após o extravasamento e ação inicial da lipase, não sendo o gatilho primário da ativação do tripsinogênio.",
+                    "Incorreto. A formação de tampões proteicos é um mecanismo mais associado à pancreatite por alcoolismo crônico e leva à lesão por via obstrutiva, não por toxicidade celular direta."
+                ]
+            },
+            {
+                category: "Pancreatite Aguda: Etiologia e Patogenia",
+                question: "7. No mecanismo de pancreatite aguda induzida por obstrução ductal (ex: cálculo biliar impactado), a sequência de eventos patogênicos é crucial para o entendimento da lesão. Qual das alternativas descreve corretamente a progressão inicial da lesão nesse cenário?",
+                options: [
+                    "A tripsina é ativada primeiramente no ducto, digerindo o cálculo e resolvendo a obstrução.",
+                    "Ocorre estase do fluxo, aumento da pressão intraductal, extravasamento de enzimas, e a lipase ativa inicia a lesão ao degradar adipócitos, gerando uma resposta inflamatória.",
+                    "A amilase extravasada causa proteólise das paredes dos vasos, levando a uma hemorragia maciça imediata.",
+                    "A obstrução leva a um rápido influxo de cálcio nas células acinares, sendo este o primeiro evento da cascata de lesão."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreto. A ativação da tripsina ocorre no interstício ou dentro das células acinares devido ao estresse, e não no ducto para digerir o cálculo.",
+                    "Correto. A obstrução impede o fluxo, aumentando a pressão no ducto. Isso leva ao extravasamento do fluido pancreático rico em enzimas para o tecido intersticial. A lipase, que já está ativa, começa a degradar os adipócitos peripancreáticos (necrose gordurosa), liberando mediadores inflamatórios (DAMPs) que iniciam e amplificam a resposta inflamatória, levando a edema, isquemia e maior lesão acinar.",
+                    "Incorreto. A amilase digere amido, não proteínas. A proteólise e a lesão vascular (hemorragia) são causadas principalmente pela elastase, que é ativada posteriormente pela tripsina.",
+                    "Incorreto. O influxo de cálcio é o evento central na lesão por toxicidade direta, não na via obstrutiva. Na via obstrutiva, a lesão inicial é mediada pelo extravasamento enzimático e inflamação."
+                ]
+            },
+            {
+                category: "Pancreatite Aguda: Etiologia e Patogenia",
+                question: "8. O alcoolismo crônico é uma das principais causas de pancreatite. Além da toxicidade celular direta, o álcool promove um mecanismo específico que favorece a obstrução ductal, sendo mais característico da evolução para a cronicidade. Que mecanismo é esse?",
+                options: [
+                    "Indução de espasmos do esfíncter de Oddi, causando refluxo biliar para o ducto pancreático.",
+                    "Hipersecreção de um fluido pancreático aquoso e rico em bicarbonato, que dilui as enzimas e causa precipitação.",
+                    "Redução da secreção de água e bicarbonato acompanhada de uma hipersecreção proteica, levando à formação de tampões proteicos que podem se calcificar.",
+                    "Estímulo direto à liberação de radicais livres de oxigênio (ROS) exclusivamente no lúmen ductal, danificando o epitélio."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. Embora a disfunção do esfíncter de Oddi seja uma teoria, o mecanismo de alteração da secreção é mais estabelecido e significativo.",
+                    "Incorreto. Ocorre o oposto: a secreção se torna mais viscosa e menos aquosa, favorecendo a obstrução.",
+                    "Correto. O álcool altera a composição do suco pancreático, tornando-o mais rico em proteínas e mais pobre em água e bicarbonato. Essa secreção espessa e rica em proteínas forma tampões (rolhas) que obstruem os pequenos ductos. Com o tempo, o cálcio se deposita nesses tampões, formando concreções calcificadas, uma marca registrada da pancreatite crônica alcoólica.",
+                    "Incorreto. A produção de ROS pelo álcool causa lesão celular direta (toxicidade), mas não é um mecanismo de obstrução ductal."
+                ]
+            },
+            {
+                category: "Pancreatite Aguda: Etiologia e Patogenia",
+                question: "9. Em ambas as vias patogênicas da pancreatite aguda (obstrutiva e por toxicidade celular), um evento comum e central é a autodigestão do pâncreas. Qual enzima, ao ser ativada prematuramente, é considerada a principal responsável por degradar a elastina nas paredes dos vasos sanguíneos, contribuindo significativamente para as complicações hemorrágicas?",
+                options: [
+                    "Lipase.",
+                    "Tripsina.",
+                    "Amilase.",
+                    "Elastase."
+                ],
+                answer: 3,
+                explanations: [
+                    "Incorreto. A lipase é responsável pela necrose gordurosa.",
+                    "Incorreto. A tripsina é o ativador central da cascata enzimática (ativa outras proenzimas), mas não é a principal enzima que degrada diretamente os vasos.",
+                    "Incorreto. A amilase digere carboidratos e não tem papel na lesão vascular.",
+                    "Correto. A elastase, uma vez ativada (pela tripsina) a partir da pró-elastase, tem a capacidade de digerir a elastina, um componente crucial da parede dos vasos sanguíneos. Sua ação leva ao enfraquecimento e ruptura vascular, resultando nas hemorragias características da pancreatite necro-hemorrágica."
+                ]
+            },
+            {
+                category: "Pancreatite Aguda: Etiologia e Patogenia",
+                question: "10. Um homem de 35 anos, com histórico de alcoolismo pesado, é admitido com pancreatite aguda. A patogênese neste paciente provavelmente envolve múltiplos fatores. Qual das seguintes opções combina corretamente os efeitos do álcool que contribuem para a lesão pancreática?",
+                options: [
+                    "Aumento da secreção de água e bicarbonato, formação de tampões de colesterol e ativação da lipase.",
+                    "Aumento da produção de ROS com peroxidação lipídica das membranas celulares e formação de tampões proteicos intraductais calcificados.",
+                    "Redução do influxo de cálcio para o interior da célula e ativação prematura da amilase.",
+                    "Inibição das células estreladas pancreáticas e redução da secreção de enzimas digestivas."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreto. O álcool diminui a secreção de água e bicarbonato e os tampões são proteicos, não de colesterol.",
+                    "Correto. O álcool contribui para a pancreatite por pelo menos duas vias principais: 1) Toxicidade celular direta, aumentando as espécies reativas de oxigênio (ROS) que causam dano às membranas e levam ao influxo de cálcio; e 2) Alteração da secreção pancreática, levando à formação de tampões proteicos que obstruem os ductos e podem se calcificar.",
+                    "Incorreto. O álcool aumenta o influxo de cálcio, e a amilase não é ativada prematuramente de forma patogênica.",
+                    "Incorreto. O álcool e a inflamação ativam (não inibem) as células estreladas, o que leva à fibrose na pancreatite crônica."
+                ]
+            },
+             // Categoria 3
+             {
+                category: "Pancreatite Aguda: Morfologia e Clínica",
+                question: "11. A pancreatite aguda é classificada clinicamente em duas formas principais com prognósticos distintos. Um paciente apresenta um quadro leve e autolimitado, com recuperação completa da função pancreática. Qual forma da doença e quais achados macroscópicos são esperados nesse caso?",
+                options: [
+                    "Pancreatite necro-hemorrágica, com áreas enegrecidas e pseudocistos.",
+                    "Pancreatite aguda edematosa, com o órgão aumentado de tamanho e peso devido ao edema e hiperemia, com ausência das lobulações normais.",
+                    "Pancreatite necro-hemorrágica gangrenosa, com necrose de liquefação sobreposta e formação de abscessos.",
+                    "Pancreatite aguda edematosa, com múltiplas calcificações e atrofia do parênquima."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreto. Necrose e pseudocistos são características da forma grave da doença.",
+                    "Correto. A forma leve (80% dos casos) é a pancreatite aguda edematosa ou intersticial. Macroscopicamente, a inflamação causa edema, que aumenta o tamanho e o peso do órgão e apaga o contorno lobulado normal. A hiperemia (aumento do fluxo sanguíneo) também está presente. A necrose é mínima ou ausente, permitindo a recuperação completa.",
+                    "Incorreto. Gangrena e abscessos são complicações da forma grave.",
+                    "Incorreto. Calcificações e atrofia são características da pancreatite crônica, não da aguda edematosa."
+                ]
+            },
+            {
+                category: "Pancreatite Aguda: Morfologia e Clínica",
+                question: "12. Durante a laparotomia de um paciente com pancreatite aguda grave, o cirurgião observa múltiplas áreas amareladas, opacas e de aspecto friável, semelhantes a \"pingos de vela\" ou \"pó de giz\", dispersas pelo pâncreas e mesentério. A que corresponde esse achado macroscópico característico?",
+                options: [
+                    "Áreas de hemorragia digerida devido à ação da elastase.",
+                    "Formação de abscessos com acúmulo de pus e neutrófilos.",
+                    "Esteatonecrose (necrose gordurosa) com saponificação e precipitação de sais de cálcio.",
+                    "Acúmulo de tecido de granulação na parede de pseudocistos."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. A hemorragia digerida teria um aspecto enegrecido ou vermelho-escuro.",
+                    "Incorreto. Abscessos são coleções de pus, que teriam um aspecto purulento e cremoso, não de giz.",
+                    "Correto. Esse é o aspecto clássico da necrose gordurosa ou esteatonecrose. A lipase extravasada digere os triglicerídeos dos adipócitos, liberando ácidos graxos. Estes se combinam com íons de cálcio do interstício em um processo chamado saponificação, formando sabões de cálcio insolúveis, que têm essa aparência esbranquiçada/amarelada e aspecto de giz.",
+                    "Incorreto. O tecido de granulação tem um aspecto avermelhado e carnoso, típico do processo de cicatrização."
+                ]
+            },
+            {
+                category: "Pancreatite Aguda: Morfologia e Clínica",
+                question: "13. Pseudocistos são complicações comuns da pancreatite aguda grave. Histologicamente, o que diferencia um pseudocisto de um cisto verdadeiro?",
+                options: [
+                    "O pseudocisto contém apenas líquido claro, enquanto o cisto verdadeiro contém necrose e enzimas.",
+                    "A parede do pseudocisto é formada por tecido de granulação (ou fibrose, na cronicidade) e não possui um revestimento epitelial próprio.",
+                    "O pseudocisto é sempre uma lesão pré-maligna, ao contrário do cisto verdadeiro.",
+                    "A localização do pseudocisto é sempre extrapancreática, enquanto o cisto verdadeiro é intrapancreático."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreto. O conteúdo do pseudocisto é justamente um líquido rico em enzimas, sangue e detritos necróticos.",
+                    "Correto. O prefixo 'pseudo' (falso) indica que ele não é um cisto verdadeiro. Um cisto verdadeiro, por definição, é revestido por uma camada de células epiteliais. O pseudocisto é uma coleção de fluido que se forma após a necrose e é encapsulada por uma parede de tecido de granulação inflamatório e, posteriormente, por tecido fibrótico, sem revestimento epitelial.",
+                    "Incorreto. Pseudocistos são lesões inflamatórias e não são considerados pré-malignos. Alguns cistos verdadeiros do pâncreas (neoplasias císticas) podem ter potencial maligno.",
+                    "Incorreto. Pseudocistos podem se formar tanto dentro quanto fora do pâncreas."
+                ]
+            },
+            {
+                category: "Pancreatite Aguda: Morfologia e Clínica",
+                question: "14. A microscopia de um pâncreas acometido por pancreatite aguda necro-hemorrágica revelaria uma combinação de achados. Qual das descrições abaixo é a mais completa e precisa para essa condição?",
+                options: [
+                    "Presença de fibrose extensa, infiltrado inflamatório mononuclear e ausência de ácinos pancreáticos.",
+                    "Áreas de necrose de coagulação (edema) e liquefação (ação enzimática), infiltrado neutrofílico denso, hemorragia e inflamação supurativa.",
+                    "Dilatação ductal dismórfica com concreções calcificadas e preservação das ilhotas de Langerhans.",
+                    "Edema intersticial leve com hiperemia vascular, sem necrose acinar significativa."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreto. Esta é a descrição da pancreatite crônica.",
+                    "Correto. A forma necro-hemorrágica apresenta todas as facetas da lesão aguda grave: necrose do tecido acinar (que pode ter aspectos de coagulação e liquefação), um intenso infiltrado inflamatório agudo (neutrófilos), extravasamento de sangue (hemorragia) e, em alguns casos, formação de pus (supuração).",
+                    "Incorreto. Dilatação ductal e calcificações são achados da pancreatite crônica.",
+                    "Incorreto. Esta é a descrição da pancreatite aguda edematosa (forma leve)."
+                ]
+            },
+            {
+                category: "Pancreatite Aguda: Morfologia e Clínica",
+                question: "15. A forma necro-hemorrágica da pancreatite aguda tem alta mortalidade, especialmente quando ocorre uma complicação específica. Qual é o fator que eleva a mortalidade de cerca de 10% para quase 99% nesta forma grave da doença?",
+                options: [
+                    "O desenvolvimento de pseudocistos.",
+                    "A presença de hemorragia intraparenquimatosa.",
+                    "A ocorrência de infecção secundária na área de necrose (pancreatite necro-hemorrágica gangrenosa).",
+                    "A elevação dos níveis de amilase sérica acima de 5 vezes o limite superior da normalidade."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. Pseudocistos são uma complicação grave, mas não elevam a mortalidade a este nível.",
+                    "Incorreto. A hemorragia já faz parte da definição da forma necro-hemorrágica e contribui para a mortalidade de base, mas a infecção é o piorador prognóstico mais significativo.",
+                    "Correto. O tecido pancreático necrosado é um excelente meio de cultura para bactérias (geralmente translocadas do intestino). A infecção da necrose pancreática (pancreatite necrosante infectada ou gangrenosa) leva a sepse, falência de múltiplos órgãos e eleva drasticamente a mortalidade para níveis altíssimos, como citado no texto.",
+                    "Incorreto. O nível das enzimas pancreáticas não se correlaciona com a gravidade da doença ou a mortalidade."
+                ]
+            },
+             // Categoria 4
+             {
+                category: "Pancreatite Crônica",
+                question: "16. A pancreatite crônica é uma doença progressiva com alterações morfológicas distintas da pancreatite aguda. Qual é a característica histopatológica fundamental e definidora da pancreatite crônica?",
+                options: [
+                    "Infiltrado inflamatório agudo com predominância de neutrófilos.",
+                    "Necrose gordurosa extensa com formação de \"pingos de vela\".",
+                    "Fibrose parenquimatosa irreversível com perda progressiva de ácinos e, eventualmente, das ilhotas.",
+                    "Formação de pseudocistos com parede de tecido de granulação ativo."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. Infiltrado neutrofílico é característico da inflamação aguda.",
+                    "Incorreto. A necrose gordurosa é uma marca da pancreatite aguda.",
+                    "Correto. A marca registrada da pancreatite crônica é a substituição irreversível do parênquima pancreático funcional (ácinos e, mais tardiamente, ilhotas) por tecido fibrótico (cicatricial). Este processo é o que leva à insuficiência exócrina e endócrina progressiva.",
+                    "Incorreto. Pseudocistos podem ocorrer na pancreatite crônica, mas são uma complicação, não a característica definidora. A parede de um pseudocisto crônico tende a ser fibrótica, não de granulação ativa."
+                ]
+            },
+            {
+                category: "Pancreatite Crônica",
+                question: "17. Um paciente etilista crônico de 55 anos apresenta perda de peso acentuada e esteatorreia. A tomografia computadorizada de abdome revela um pâncreas com múltiplas calcificações intraductais, dilatação dos ductos e atrofia do parênquima. Qual célula é a principal responsável pela produção de matriz extracelular (MEC) e fatores de crescimento que levam à fibrose observada nesta condição?",
+                options: [
+                    "Células acinares.",
+                    "Células ductais.",
+                    "Células estreladas pancreáticas (miofibroblastos).",
+                    "Macrófagos M2."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. Células acinares são as células funcionais exócrinas que são destruídas no processo.",
+                    "Incorreto. Células ductais revestem os ductos e não são as principais produtoras de fibrose.",
+                    "Correto. Análogas às células estreladas hepáticas, as células estreladas pancreáticas são ativadas por lesão tecidual crônica e mediadores inflamatórios (como o álcool). Uma vez ativadas, elas se transformam em miofibroblastos e produzem colágeno e outros componentes da matriz extracelular, sendo as protagonistas no desenvolvimento da fibrose.",
+                    "Incorreto. Embora macrófagos participem da resposta inflamatória crônica, as células estreladas são as principais efetoras da fibrose."
+                ]
+            },
+            {
+                category: "Pancreatite Crônica",
+                question: "18. Embora a pancreatite crônica geralmente resulte em um órgão atrofiado e de menor peso, em pacientes etilistas pode haver uma apresentação paradoxal. Qual é a descrição macroscópica que pode ser encontrada em etilistas com pancreatite crônica avançada?",
+                options: [
+                    "Órgão de peso normal, mas com consistência amolecida e múltiplos abscessos.",
+                    "Órgão com peso diminuído, mas volume aumentado devido a concreções calcificadas e dilatação ductal acentuada.",
+                    "Órgão edemaciado e hemorrágico, com perda das lobulações.",
+                    "Órgão de tamanho e peso normais, com alterações visíveis apenas na microscopia."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreto. Abscessos são mais comuns na pancreatite aguda grave.",
+                    "Correto. O parênquima funcional atrofia, diminuindo o peso real do tecido pancreático. No entanto, a obstrução crônica pelos cálculos leva a uma dilatação maciça dos ductos, que ficam repletos de secreção e concreções. Isso pode fazer com que o volume total do órgão pareça aumentado, criando essa aparência paradoxal.",
+                    "Incorreto. Edema e hemorragia são achados da pancreatite aguda.",
+                    "Incorreto. As alterações na pancreatite crônica avançada são macroscopicamente evidentes (fibrose, cálculos, dilatação ductal)."
+                ]
+            },
+            {
+                category: "Pancreatite Crônica",
+                question: "19. A perda da função exócrina é uma consequência marcante da pancreatite crônica. Qual dos seguintes achados clínicos e laboratoriais é um resultado direto dessa insuficiência?",
+                options: [
+                    "Hiperglicemia de jejum e aumento da hemoglobina glicada.",
+                    "Leucocitose com neutrofilia.",
+                    "Esteatorreia e deficiência de vitaminas lipossolúveis (A, D, E, K).",
+                    "Aumento persistente da amilase e lipase séricas."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. A hiperglicemia é resultado da insuficiência endócrina (destruição das ilhotas).",
+                    "Incorreto. Leucocitose é um sinal de inflamação aguda, não de insuficiência crônica.",
+                    "Correto. A insuficiência exócrina significa que o pâncreas não produz enzimas digestivas suficientes, especialmente a lipase. A falha na digestão de gorduras leva à sua eliminação nas fezes (esteatorreia). Consequentemente, as vitaminas que dependem da gordura para serem absorvidas (A, D, E, K) também se tornam deficientes.",
+                    "Incorreto. Na pancreatite crônica avançada, com a destruição do tecido acinar, os níveis de amilase e lipase tendem a ser normais ou até diminuídos, pois não há mais células suficientes para produzi-las."
+                ]
+            },
+            {
+                category: "Pancreatite Crônica",
+                question: "20. A microscopia de um caso avançado de pancreatite crônica mostraria quais dos seguintes achados?",
+                options: [
+                    "Necrose de coagulação, hemorragia e infiltrado de neutrófilos.",
+                    "Edema, hiperemia e ausência de fibrose.",
+                    "Fibrose acidofílica, ausência quase total de ácinos, infiltrado mononuclear e ductos dilatados e dismórficos.",
+                    "Preservação dos ácinos pancreáticos com destruição seletiva das ilhotas de Langerhans."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. Estes são achados da pancreatite aguda necro-hemorrágica.",
+                    "Incorreto. Estes são achados da pancreatite aguda edematosa.",
+                    "Correto. Esta é a tríade clássica da pancreatite crônica na microscopia: 1) Fibrose extensa (tecido cicatricial, que se cora de rosa/acidofílico em H&E); 2) Perda do parênquima exócrino (ácinos); 3) Infiltrado inflamatório crônico (linfócitos e macrófagos, ou seja, células mononucleares); 4) Alterações ductais, como dilatação e epitélio irregular (dismórfico).",
+                    "Incorreto. O processo destrói primariamente os ácinos. As ilhotas são mais resistentes e afetadas mais tardiamente. A destruição seletiva de ilhotas é mais característica do diabetes mellitus tipo 1."
+                ]
+            },
+             // Categoria 5
+             {
+                category: "Diagnóstico Laboratorial e por Imagem",
+                question: "21. De acordo com o Consenso de Atlanta de 2012, o diagnóstico de pancreatite aguda requer a presença de pelo menos dois de três critérios. Qual das seguintes combinações preenche os critérios para o diagnóstico?",
+                options: [
+                    "Dor abdominal atípica, lipase sérica 2 vezes o limite superior da normalidade (LSN) e tomografia computadorizada (TC) com achados característicos.",
+                    "Dor abdominal característica e aumento da amilase ou lipase ≥ 3 vezes o LSN.",
+                    "Aumento da lipase ≥ 3 vezes o LSN e Proteína C Reativa (PCR) > 150 mg/L.",
+                    "Dor abdominal característica, leucocitose > 16.000/mm³ e achados de TC."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreto. São necessários 2 dos 3 critérios, mas aqui a dor é atípica e a lipase não atingiu o corte de ≥ 3x o LSN. Apenas um critério (TC) estaria presente.",
+                    "Correto. Esta combinação apresenta dois dos três critérios necessários: 1) Dor abdominal característica e 2) Aumento enzimático significativo (≥ 3x LSN). Isso é suficiente para confirmar o diagnóstico, sem a necessidade inicial de um exame de imagem.",
+                    "Incorreto. A PCR é um marcador de gravidade/prognóstico, não um critério diagnóstico inicial.",
+                    "Incorreto. Leucocitose é um achado comum, mas não faz parte dos critérios diagnósticos de Atlanta."
+                ]
+            },
+            {
+                category: "Diagnóstico Laboratorial e por Imagem",
+                question: "22. Um paciente chega ao pronto-socorro com dor epigástrica intensa há 6 horas. Os exames laboratoriais revelam amilase de 900 U/L (VR: <100) e lipase de 1.500 U/L (VR: <160). Qual das seguintes afirmações sobre esses marcadores é a mais correta no contexto do diagnóstico?",
+                options: [
+                    "O nível exato da amilase tem forte correlação com a gravidade da doença.",
+                    "A lipase é mais específica para o pâncreas que a amilase e tende a permanecer elevada por um período mais longo.",
+                    "A amilase deve ser o único marcador solicitado, pois a lipase não adiciona valor diagnóstico.",
+                    "Níveis normais de amilase e lipase após 12 horas do início dos sintomas excluem o diagnóstico de pancreatite aguda."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreto. É um erro comum. O grau de elevação da amilase ou lipase não se correlaciona com a gravidade da pancreatite.",
+                    "Correto. A lipase é considerada superior à amilase por duas razões principais: 1) É mais específica, pois a amilase também é produzida em outros locais (ex: glândulas salivares); 2) Sua meia-vida é mais longa, então ela permanece elevada por mais tempo (7-14 dias vs 3-5 dias da amilase), sendo útil em pacientes que procuram atendimento tardiamente.",
+                    "Incorreto. A lipase é, na verdade, o marcador preferido. A solicitação de ambos pode, em alguns casos, ajudar a sugerir a etiologia (ex: razão lipase/amilase).",
+                    "Incorreto. Embora incomum, alguns tipos de pancreatite (especialmente a alcoólica e por hipertrigliceridemia) podem cursar com níveis normais ou pouco elevados de enzimas."
+                ]
+            },
+            {
+                category: "Diagnóstico Laboratorial e por Imagem",
+                question: "23. Um paciente com diagnóstico de pancreatite aguda apresenta, após 48 horas de internação, uma Proteína C Reativa (PCR) de 180 mg/L. Qual é a principal utilidade clínica desse achado?",
+                options: [
+                    "Confirma o diagnóstico de pancreatite aguda, pois é o marcador mais específico.",
+                    "Sugere etiologia biliar, especialmente se associado à elevação de ALT.",
+                    "Serve como um importante marcador de prognóstico, indicando um quadro de maior gravidade.",
+                    "Indica a necessidade de iniciar antibioticoterapia imediatamente, pois confirma a presença de infecção."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. A PCR é um marcador inflamatório inespecífico e não serve para o diagnóstico.",
+                    "Incorreto. A elevação de ALT > 3x o LSN (ou > 150) sugere etiologia biliar, não a PCR.",
+                    "Correto. A PCR é o marcador laboratorial mais utilizado para avaliar a gravidade e o prognóstico na pancreatite aguda. Níveis que aumentam progressivamente ou que se mantêm elevados, especialmente > 150 mg/L após 48-72 horas, estão associados a uma maior probabilidade de desenvolvimento de necrose pancreática e falência de órgãos.",
+                    "Incorreto. Uma PCR elevada indica inflamação severa, mas não confirma infecção. A antibioticoterapia é indicada apenas se houver suspeita ou confirmação de infecção (ex: por cultura ou achados de imagem)."
+                ]
+            },
+            {
+                category: "Diagnóstico Laboratorial e por Imagem",
+                question: "24. No diagnóstico da pancreatite crônica, os exames laboratoriais têm um papel diferente em comparação com a aguda. Qual é considerado o melhor teste não invasivo para avaliar a insuficiência pancreática exócrina?",
+                options: [
+                    "Dosagem de amilase e lipase séricas, que se encontram cronicamente elevadas.",
+                    "Dosagem da gordura fecal de 72 horas.",
+                    "Dosagem da elastase fecal-1, cujos níveis baixos refletem a diminuição da produção de enzimas.",
+                    "Teste de estímulo com secretina, que é um método não invasivo e de fácil execução."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. Na pancreatite crônica, as enzimas séricas costumam ser normais ou baixas devido à atrofia do órgão.",
+                    "Incorreto. A dosagem de gordura fecal é o padrão-ouro para confirmar a esteatorreia (má absorção), mas é um teste de consequência, além de ser de difícil coleta. Não avalia diretamente a produção enzimática.",
+                    "Correto. A elastase-1 é uma enzima produzida exclusivamente pelo pâncreas que não é degradada durante o trânsito intestinal. Portanto, sua concentração nas fezes reflete diretamente a capacidade de produção enzimática do pâncreas. É um teste sensível, específico, não invasivo e de fácil realização para diagnosticar a insuficiência exócrina.",
+                    "Incorreto. O teste de estímulo com secretina é um teste funcional direto, considerado padrão-ouro em alguns contextos, mas é invasivo (requer endoscopia para coletar suco duodenal) e não é amplamente utilizado."
+                ]
+            },
+            {
+                category: "Diagnóstico Laboratorial e por Imagem",
+                question: "25. Um paciente com pancreatite aguda de provável etiologia alcoólica é avaliado. Qual achado laboratorial sugere fortemente essa etiologia?",
+                options: [
+                    "Nível de ALT > 150 U/L.",
+                    "Razão Lipase/Amilase > 2.",
+                    "Hiperamilasemia isolada com lipase normal.",
+                    "PCR < 150 mg/L após 72 horas."
+                ],
+                answer: 1,
+                explanations: [
+                    "Incorreto. Uma ALT > 150 U/L (ou > 3x LSN) é altamente sugestiva de etiologia biliar (passagem de um cálculo pelo colédoco).",
+                    "Correto. Na pancreatite alcoólica, é característico haver uma elevação mais pronunciada da lipase em comparação com a amilase, resultando em uma razão lipase/amilase > 2. Isso ocorre porque o álcool estimula mais a liberação de lipase e a deficiência de amilase salivar em etilistas pode diminuir os níveis totais de amilase.",
+                    "Incorreto. Isso seria um achado atípico. Geralmente, a lipase é mais sensível que a amilase na pancreatite alcoólica.",
+                    "Incorreto. A PCR reflete a gravidade, não a etiologia."
+                ]
+            },
+            {
+                category: "Diagnóstico Laboratorial e por Imagem",
+                question: "26. A Tomografia Computadorizada (TC) com contraste é considerada o padrão-ouro para avaliar a gravidade da pancreatite aguda. Quando este exame é mais indicado e qual seu principal objetivo?",
+                options: [
+                    "Imediatamente na admissão de todos os pacientes para confirmar o diagnóstico.",
+                    "Apenas em casos com amilase e lipase normais para buscar diagnósticos diferenciais.",
+                    "Em pacientes que não apresentam melhora clínica em 48-72 horas ou com suspeita de complicações, para avaliar a extensão da inflamação e a presença de necrose.",
+                    "É o exame inicial de escolha para investigar a etiologia, sendo superior à ultrassonografia para detectar cálculos biliares."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. A TC não é necessária de rotina na admissão se o diagnóstico for claro pelos critérios clínicos e laboratoriais. Realizá-la precocemente (<48h) pode subestimar a extensão da necrose.",
+                    "Incorreto. Embora possa ajudar em casos de dúvida diagnóstica, sua principal função não é essa.",
+                    "Correto. A principal indicação da TC é na avaliação da gravidade e na detecção de complicações. O momento ideal é após 48-72 horas, quando a necrose pancreática (áreas que não realçam com o contraste) se torna evidente. É indicada em pacientes com sinais de gravidade, falência de órgãos ou que não respondem ao tratamento inicial.",
+                    "Incorreto. Para investigar a etiologia, a ultrassonografia de abdome é o exame inicial de escolha, pois é excelente para detectar cálculos na vesícula biliar (colelitíase), a causa mais comum de pancreatite junto com o álcool."
+                ]
+            },
+            {
+                category: "Diagnóstico Laboratorial e por Imagem",
+                question: "27. Para o diagnóstico estrutural da pancreatite crônica, qual exame de imagem é considerado o padrão-ouro para detectar alterações precoces e sutis na estrutura do pâncreas e dos ductos, antes que sejam visíveis em outros métodos?",
+                options: [
+                    "Tomografia Computadorizada (TC) de Abdome.",
+                    "Ultrassonografia (USG) de Abdome.",
+                    "Colangiopancreatorressonância (CPRM).",
+                    "Ultrassonografia Endoscópica (Ecoendoscopia)."
+                ],
+                answer: 3,
+                explanations: [
+                    "Incorreto. A TC é excelente para detectar achados tardios e clássicos, como calcificações e atrofia, mas pode ser normal nos estágios iniciais.",
+                    "Incorreto. A USG transabdominal tem baixa sensibilidade para alterações parenquimatosas sutis da pancreatite crônica devido à sua localização e à interposição de gases.",
+                    "Incorreto. A CPRM é ótima para visualizar a anatomia dos ductos de forma não invasiva, mas a ecoendoscopia é superior para avaliar o parênquima e os ductos em detalhe.",
+                    "Correto. A ecoendoscopia (EUS) combina endoscopia com ultrassonografia de alta frequência, permitindo que o transdutor seja posicionado muito próximo ao pâncreas (através do estômago ou duodeno). Isso proporciona imagens de altíssima resolução, tornando-o o método mais sensível para detectar alterações precoces da pancreatite crônica que não são visíveis na TC ou CPRM."
+                ]
+            },
+            {
+                category: "Diagnóstico Laboratorial e por Imagem",
+                question: "28. Um paciente de 60 anos com pancreatite aguda de causa não biliar é avaliado pelos critérios de Ranson. Na admissão, ele apresenta os seguintes dados: Idade 60 anos, Leucócitos 17.000/mm³, Glicemia 220 mg/dL, LDH 400 U/L e AST 260 U/L. Qual a sua pontuação de Ranson na admissão?",
+                options: [
+                    "2 pontos.",
+                    "3 pontos.",
+                    "4 pontos.",
+                    "5 pontos."
+                ],
+                answer: 3,
+                explanations: [
+                    "Incorreto. A pontuação é maior, indicando um prognóstico mais reservado.",
+                    "Incorreto. A pontuação é maior. Reveja os pontos de corte.",
+                    "Incorreto. Reavalie cada critério com atenção.",
+                    "Correto. O paciente pontua em todos os 5 critérios de admissão para pancreatite de causa não biliar: 1) Idade > 55 anos (60); 2) Leucócitos > 16.000 (17.000); 3) Glicemia > 200 (220); 4) LDH > 350 (400); 5) AST > 250 (260). Portanto, sua pontuação é 5."
+                ]
+            },
+            {
+                category: "Diagnóstico Laboratorial e por Imagem",
+                question: "29. A hipocalcemia é um achado importante nos critérios de Ranson e indica gravidade na pancreatite aguda. Qual é o mecanismo fisiopatológico que explica a queda dos níveis de cálcio sérico nesta condição?",
+                options: [
+                    "Sequestro de cálcio para o interior das células acinares lesionadas.",
+                    "Perda renal de cálcio induzida pela resposta inflamatória sistêmica (SIRS).",
+                    "Saponificação da gordura peripancreática, na qual os ácidos graxos liberados pela lipase se ligam ao cálcio.",
+                    "Redução da absorção intestinal de cálcio devido à diminuição da secreção de enzimas."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. Embora haja influxo de cálcio nas células, a quantidade não é suficiente para causar hipocalcemia sistêmica.",
+                    "Incorreto. Não há um mecanismo direto de perda renal de cálcio induzido pela SIRS que explique a hipocalcemia.",
+                    "Correto. Na necrose gordurosa extensa, a lipase libera grandes quantidades de ácidos graxos dos triglicerídeos. Esses ácidos graxos livres se ligam (quelam) ao cálcio ionizado no espaço peripancreático e na circulação para formar sabões de cálcio insolúveis. Esse 'consumo' de cálcio no processo de saponificação é o principal mecanismo da hipocalcemia na pancreatite aguda grave.",
+                    "Incorreto. A redução da absorção intestinal seria uma consequência da insuficiência crônica, não um evento agudo que causa hipocalcemia."
+                ]
+            },
+            {
+                category: "Diagnóstico Laboratorial e por Imagem",
+                question: "30. Um paciente com pancreatite crônica de longa data é acompanhado ambulatorialmente. Além do monitoramento da função exócrina e endócrina, a vigilância para neoplasia é recomendada. Quais marcadores tumorais podem ser solicitados periodicamente para rastreio e acompanhamento?",
+                options: [
+                    "Apenas Alfa-fetoproteína (AFP).",
+                    "PSA e CA-125.",
+                    "CEA e CA 19-9.",
+                    "LDH e Beta-HCG."
+                ],
+                answer: 2,
+                explanations: [
+                    "Incorreto. AFP é um marcador primariamente associado ao carcinoma hepatocelular.",
+                    "Incorreto. PSA é para a próstata e CA-125 para o ovário.",
+                    "Correto. Pacientes com pancreatite crônica têm um risco aumentado de desenvolver adenocarcinoma de pâncreas. O CA 19-9 é o principal marcador tumoral para o câncer de pâncreas, usado principalmente para monitorar a resposta ao tratamento e detectar recidivas. O CEA (Antígeno Carcinoembrionário) é menos específico, mas também pode estar elevado e ser usado em conjunto.",
+                    "Incorreto. LDH é um marcador de lise celular inespecífico e Beta-HCG é um marcador de tumores de células germinativas ou gravidez."
+                ]
+            }
+        ];
+
+
+        const quizContainer = document.getElementById('quiz-container');
+        const resetButton = document.getElementById('reset-button');
+        let currentCategory = "";
+
+        function renderQuiz() {
+            quizContainer.innerHTML = '';
+            currentCategory = "";
+
+            quizData.forEach((item, index) => {
+                // Adiciona o cabeçalho da categoria
+                if (item.category !== currentCategory) {
+                    currentCategory = item.category;
+                    const categoryHeader = document.createElement('div');
+                    categoryHeader.className = 'pt-6 pb-2';
+                    categoryHeader.innerHTML = `<h2 class="text-2xl font-bold text-indigo-700">${currentCategory}</h2>`;
+                    quizContainer.appendChild(categoryHeader);
+                }
+                
+                // Cria o card da questão
+                const questionEl = document.createElement('div');
+                questionEl.className = 'bg-white p-6 rounded-xl shadow-md';
+                questionEl.id = `question-${index}`;
+
+                // Adiciona o texto da questão
+                const questionText = document.createElement('p');
+                questionText.className = 'text-lg font-semibold text-gray-800 mb-4';
+                questionText.textContent = item.question;
+                questionEl.appendChild(questionText);
+
+                // Adiciona o container das opções
+                const optionsEl = document.createElement('div');
+                optionsEl.className = 'space-y-3';
+                optionsEl.id = `options-${index}`;
+                
+                item.options.forEach((option, optionIndex) => {
+                    const optionEl = document.createElement('div');
+                    optionEl.className = 'option border-2 border-gray-300 rounded-lg p-3 cursor-pointer hover:bg-indigo-50 hover:border-indigo-400';
+                    optionEl.textContent = option;
+                    optionEl.dataset.index = optionIndex;
+                    optionEl.addEventListener('click', () => selectAnswer(index, optionIndex));
+                    optionsEl.appendChild(optionEl);
+                });
+
+                questionEl.appendChild(optionsEl);
+
+                // Adiciona o container das explicações (inicialmente escondido)
+                const explanationsContainer = document.createElement('div');
+                explanationsContainer.id = `explanations-${index}`;
+                explanationsContainer.className = 'explanation-card mt-4 space-y-3';
+                
+                item.explanations.forEach((explanation, explanationIndex) => {
+                    const isCorrect = explanationIndex === item.answer;
+                    const explanationEl = document.createElement('div');
+                    const borderColor = isCorrect ? 'border-green-500' : 'border-red-500';
+                    const textColor = isCorrect ? 'text-green-800' : 'text-red-800';
+                    const bgColor = isCorrect ? 'bg-green-50' : 'bg-red-50';
+                    const label = isCorrect ? 'Correto' : 'Incorreto';
+                    
+                    explanationEl.className = `p-3 border-l-4 ${borderColor} ${bgColor} rounded-r-lg`;
+                    explanationEl.innerHTML = `<strong class="font-bold ${textColor}">${label}:</strong> <span class="text-gray-700">${explanation}</span>`;
+                    explanationsContainer.appendChild(explanationEl);
+                });
+
+                questionEl.appendChild(explanationsContainer);
+                quizContainer.appendChild(questionEl);
+            });
+        }
+        
+        function selectAnswer(questionIndex, selectedOptionIndex) {
+            const questionData = quizData[questionIndex];
+            const optionsContainer = document.getElementById(`options-${questionIndex}`);
+            const options = optionsContainer.querySelectorAll('.option');
+            const explanationsContainer = document.getElementById(`explanations-${questionIndex}`);
+            
+            // Impede nova seleção
+            if (optionsContainer.classList.contains('answered')) return;
+            optionsContainer.classList.add('answered');
+
+            options.forEach(option => {
+                const optionIndex = parseInt(option.dataset.index);
+                
+                // Remove a interatividade
+                option.style.pointerEvents = 'none';
+
+                if (optionIndex === questionData.answer) {
+                    // Resposta correta
+                    option.classList.remove('border-gray-300', 'hover:bg-indigo-50', 'hover:border-indigo-400');
+                    option.classList.add('bg-green-100', 'border-green-500', 'font-semibold');
+                } else if (optionIndex === selectedOptionIndex) {
+                    // Resposta incorreta selecionada pelo usuário
+                    option.classList.remove('border-gray-300', 'hover:bg-indigo-50', 'hover:border-indigo-400');
+                    option.classList.add('bg-red-100', 'border-red-500', 'font-semibold');
+                }
+            });
+            
+            // Mostra as explicações
+            explanationsContainer.classList.add('show');
+        }
+
+        resetButton.addEventListener('click', renderQuiz);
+
+        // Renderiza o quiz na carga inicial da página
+        renderQuiz();
+
+    </script>
+
+</body>
+</html>
